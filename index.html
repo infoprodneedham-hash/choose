@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Sam &amp; Sweep-7: Sector 4 — Interactive Story &amp; Image Builder</title>
+  <title>Sam &amp; Sweep-7: Sector 4</title>
   <style>
     * {
       box-sizing: border-box;
@@ -20,11 +20,11 @@
     }
 
     .container {
-      max-width: 1000px;
+      max-width: 1080px;
       margin: 0 auto;
     }
 
-    /* Top Control Bar */
+    /* Toolbar */
     .toolbar {
       display: flex;
       flex-wrap: wrap;
@@ -49,7 +49,7 @@
       color: #cbd5e1;
       border: 1px solid #334155;
       border-radius: 0.45rem;
-      padding: 0.3rem 0.65rem;
+      padding: 0.35rem 0.7rem;
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
@@ -80,13 +80,24 @@
       border-radius: 0.45rem;
       padding: 0.35rem 0.75rem;
       font-size: 0.8rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
+      transition: all 0.15s ease;
     }
 
     .tool-btn:hover {
       border-color: #fbbf24;
       background-color: #1e293b;
+    }
+
+    .tool-btn.primary {
+      background-color: #fbbf24;
+      color: #0f172a;
+      border-color: #fbbf24;
+    }
+
+    .tool-btn.primary:hover {
+      background-color: #fcd34d;
     }
 
     /* Header */
@@ -105,7 +116,7 @@
     }
 
     h1 {
-      font-size: clamp(1.75rem, 4vw, 2.4rem);
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
       color: #38bdf8;
       letter-spacing: -0.02em;
     }
@@ -116,10 +127,10 @@
       margin-top: 0.2rem;
     }
 
-    /* 3-Panel Grid */
+    /* Clean Panel Grid (No visible descriptions) */
     .panel-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
       gap: 1rem;
       margin-bottom: 1.75rem;
     }
@@ -136,15 +147,12 @@
     .image-slot {
       position: relative;
       width: 100%;
-      aspect-ratio: 4 / 3;
+      aspect-ratio: 16 / 9;
       background-color: #0f172a;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 1rem;
-      text-align: center;
-      border-bottom: 1px solid #334155;
       overflow: hidden;
     }
 
@@ -163,7 +171,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 0.5rem;
+      gap: 0.45rem;
       z-index: 1;
     }
 
@@ -172,28 +180,17 @@
       color: #38bdf8;
       font-size: 0.8rem;
       background-color: #1e293b;
-      padding: 0.15rem 0.45rem;
+      padding: 0.15rem 0.5rem;
       border-radius: 0.3rem;
       border: 1px solid #334155;
-    }
-
-    .panel-body {
-      padding: 0.85rem 0.95rem 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.75rem;
-      flex: 1;
-      justify-content: space-between;
-    }
-
-    .panel-desc {
-      font-size: 0.85rem;
-      color: #cbd5e1;
     }
 
     .panel-controls {
       display: flex;
       gap: 0.5rem;
+      padding: 0.6rem 0.75rem;
+      border-top: 1px solid #334155;
+      background-color: #1e293b;
     }
 
     .upload-label {
@@ -203,10 +200,9 @@
       color: #0f172a;
       font-size: 0.8rem;
       font-weight: 700;
-      padding: 0.45rem 0.65rem;
-      border-radius: 0.45rem;
+      padding: 0.4rem 0.6rem;
+      border-radius: 0.4rem;
       cursor: pointer;
-      transition: background-color 0.15s ease;
     }
 
     .upload-label:hover {
@@ -217,8 +213,8 @@
       background-color: #0f172a;
       color: #94a3b8;
       border: 1px solid #475569;
-      border-radius: 0.45rem;
-      padding: 0.45rem 0.65rem;
+      border-radius: 0.4rem;
+      padding: 0.4rem 0.65rem;
       font-size: 0.8rem;
       font-weight: 600;
       cursor: pointer;
@@ -233,7 +229,7 @@
       display: none;
     }
 
-    /* Story Text Card */
+    /* Story Text */
     .story-card {
       background-color: #1e293b;
       border: 1px solid #334155;
@@ -334,9 +330,10 @@
     <div class="toolbar">
       <nav class="jump-nav" id="jumpNav" aria-label="Jump to scene"></nav>
       <div class="toolbar-actions">
-        <button class="tool-btn" id="exportBtn" type="button">Export Backup (.json)</button>
+        <button class="tool-btn primary" id="snapshotBtn" type="button">Export Snapshot (.html)</button>
+        <button class="tool-btn" id="exportBtn" type="button">Save Backup (.json)</button>
         <label class="tool-btn" style="cursor:pointer;">
-          Import Backup
+          Load Backup
           <input type="file" id="importInput" accept=".json" class="hidden-input" />
         </label>
       </div>
@@ -349,9 +346,7 @@
     </header>
 
     <section class="panel-grid" id="panelGrid" aria-label="Story Panels"></section>
-
     <section class="story-card" id="storyCard"></section>
-
     <nav class="choices" id="choicesNav" aria-label="Choose your path"></nav>
   </div>
 
@@ -364,9 +359,12 @@
         eyebrow: "Chapter 1 • Sector 4",
         title: "The Corner at Dusk",
         panels: [
-          { id: "p1-1", file: "p1-1.jpg", desc: "Wide shot of Sam standing on a quiet Sector 4 street corner at dusk. Half-unpacked backpack slung over one shoulder, neon streetlamps flickering on under a deep violet sky." },
-          { id: "p1-2", file: "p1-2.jpg", desc: "Medium shot of Sweep-7—a dented yellow-and-teal janitor bot with glowing pixel sunglasses on his visor—rolling out holding his mop handle like a concert mic." },
-          { id: "p1-3", file: "p1-3.jpg", desc: "Over-the-shoulder shot at the fork in the sidewalk: left leads toward the abandoned factory; right glows softly with the fiber-optic trees of the city park." }
+          { id: "p1-1", file: "p1-1.jpg" },
+          { id: "p1-2", file: "p1-2.jpg" },
+          { id: "p1-3", file: "p1-3.jpg" },
+          { id: "p2-1", file: "p2-1.jpg" },
+          { id: "p2-2", file: "p2-2.jpg" },
+          { id: "p2-3", file: "p2-3.jpg" }
         ],
         paragraphs: [
           "Moving to Sector 4 felt like landing on another planet—all concrete corners, humming neon, and nobody who knew Sam's name. With a backpack still half-unpacked and the sky turning deep violet, Sam paused at the corner where the sidewalk split in two.",
@@ -383,9 +381,9 @@
         eyebrow: "Chapter 2A • Industrial Zone",
         title: "The Abandoned Factory",
         panels: [
-          { id: "p2a-1", file: "p2a-1.jpg", desc: "Sam and Sweep-7 slipping through a crooked chain-link gap into the looming courtyard of Sector 4's abandoned factory with peeling teal paint and a glowing amber skylight." },
-          { id: "p2a-2", file: "p2a-2.jpg", desc: "Interior shot of the cavernous factory floor lit by dusty blue dusk light. Silent conveyor belts snake into the shadows while Sweep-7 holds his mop like a flashlight-turned-mic." },
-          { id: "p2a-3", file: "p2a-3.jpg", desc: "Split-focus shot: left shows a half-buried assembly belt pulsing with teal lights; right shows a rusted red ladder climbing toward a cracked rooftop hatch leaking neon pink sky." }
+          { id: "p2a-1", file: "p2a-1.jpg" },
+          { id: "p2a-2", file: "p2a-2.jpg" },
+          { id: "p2a-3", file: "p2a-3.jpg" }
         ],
         paragraphs: [
           "The gap in the chain-link fence was just wide enough for Sam to squeeze through—and for Sweep-7 to rattle sideways after them with a dramatic <em>screech-clank</em>. Inside, the abandoned factory smelled like cold steel, old oil, and rain. It was massive, quiet, and somehow way less lonely than the empty apartment Sam had left behind.",
@@ -404,9 +402,9 @@
         eyebrow: "Chapter 2B • Greenbelt",
         title: "The City Park",
         panels: [
-          { id: "p2b-1", file: "p2b-1.jpg", desc: "Sam and Sweep-7 entering Sector 4's quiet City Park at twilight beneath swaying fiber-optic trees casting cyan and gold ripples across the path." },
-          { id: "p2b-2", file: "p2b-2.jpg", desc: "Close-up of Sweep-7 accidentally bumping a mossy brass control box beside a glowing tree trunk, making his pixel sunglasses flicker in surprise." },
-          { id: "p2b-3", file: "p2b-3.jpg", desc: "Split-focus shot: left shows a hidden glass greenhouse dome glowing warmly with bioluminescent flowers; right shows a metal grate sliding open to reveal chalk arrows leading underground." }
+          { id: "p2b-1", file: "p2b-1.jpg" },
+          { id: "p2b-2", file: "p2b-2.jpg" },
+          { id: "p2b-3", file: "p2b-3.jpg" }
         ],
         paragraphs: [
           "The City Park felt like a secret pocket of calm tucked between Sector 4's towering blocks. Above them, tangled fiber-optic willow trees hummed softly, showering the pavement in drifting specks of teal and gold light. For the first time since moving in, Sam's shoulders dropped.",
@@ -426,9 +424,9 @@
         title: "The Assembly Line — The Music-Box Jam",
         ending: "Ending 1 of 4: The Music-Box Jam",
         panels: [
-          { id: "p3a-1", file: "p3a-1.jpg", desc: "A half-buried conveyor belt carrying gleaming brass-and-neon music-box gears alongside a tiny round delivery drone hovering curiously at eye level." },
-          { id: "p3a-2", file: "p3a-2.jpg", desc: "Sweep-7 eagerly tossing the glowing gears into his yellow mop bucket as sparks of teal and amber musical notes ripple through the factory speakers." },
-          { id: "p3a-3", file: "p3a-3.jpg", desc: "Curious neighborhood kids gather at the open loading bay grinning and waving as funky neon light spills out, with Sam smiling beside Sweep-7 and the tiny drone." }
+          { id: "p3a-1", file: "p3a-1.jpg" },
+          { id: "p3a-2", file: "p3a-2.jpg" },
+          { id: "p3a-3", file: "p3a-3.jpg" }
         ],
         paragraphs: [
           "As Sam and Sweep-7 stepped up to the humming conveyor belt, a shower of tiny glowing music-box gears tumbled off the end—followed by a palm-sized delivery drone that hovered straight up to Sam's nose and gave two happy <em>beep-boops</em>, as if it had just found its new boss.",
@@ -447,9 +445,9 @@
         title: "The Rooftop Hatch — The Sky-Market Zipline",
         ending: "Ending 2 of 4: The Sky-Market Zipline",
         panels: [
-          { id: "p3b-1", file: "p3b-1.jpg", desc: "Sam and Sweep-7 popping their heads through the rusted rooftop hatch onto a breezy skyline deck bathed in violet and magenta neon light." },
-          { id: "p3b-2", file: "p3b-2.jpg", desc: "Sam holding a glowing teal zipline grip while Sweep-7 hooks his mop handle behind them, zooming toward the bustling lantern-lit Rooftop Sky-Market." },
-          { id: "p3b-3", file: "p3b-3.jpg", desc: "Sam and Sweep-7 sitting on wooden crates outside a cozy glowing noodle stall in the Sky-Market with steaming dumplings as smiling vendors applaud." }
+          { id: "p3b-1", file: "p3b-1.jpg" },
+          { id: "p3b-2", file: "p3b-2.jpg" },
+          { id: "p3b-3", file: "p3b-3.jpg" }
         ],
         paragraphs: [
           "Sam pushed the rusted hatch open with a loud <em>creak</em>, and a rush of cool night air swept across their faces. The rooftop opened up into a hidden skyline deck, and stretching straight across the gap to the neighboring tower was a humming, teal-lit zipline—aimed directly at the glowing lanterns of Sector 4's famous <strong>Rooftop Sky-Market</strong>.",
@@ -468,9 +466,9 @@
         title: "The Neon Greenhouse — The Midnight Concert",
         ending: "Ending 3 of 4: The Midnight Concert",
         panels: [
-          { id: "p3c-1", file: "p3c-1.jpg", desc: "Enchanting interior of the warm glass greenhouse dome filled with glowing cyan, violet, and amber night-flowers swaying to an invisible melody." },
-          { id: "p3c-2", file: "p3c-2.jpg", desc: "Sweep-7 standing on an upturned planter belting into his mop-mic as his pixel sunglasses flash bright gold and the flowers ripple with disco-like light." },
-          { id: "p3c-3", file: "p3c-3.jpg", desc: "Amazed late-night park walkers and tiny firefly drones gather outside the glass dome while Sam laughs and waves holding a glowing flower sprout in a jar." }
+          { id: "p3c-1", file: "p3c-1.jpg" },
+          { id: "p3c-2", file: "p3c-2.jpg" },
+          { id: "p3c-3", file: "p3c-3.jpg" }
         ],
         paragraphs: [
           "Inside the glass dome, the air was warm and smelled like sweet rain and electric mint. Rows of bioluminescent night-flowers glowed softly around the curved walls, humming a gentle, looping chord that matched the exact rhythm of Sweep-7's wheels.",
@@ -488,9 +486,9 @@
         title: "The Maintenance Tunnels — The Secret Clubhouse",
         ending: "Ending 4 of 4: The Secret Clubhouse",
         panels: [
-          { id: "p3d-1", file: "p3d-1.jpg", desc: "Sam and Sweep-7 walking down a clean, humming maintenance tunnel lit by warm string bulbs, following bright yellow chalk arrows and cheerful doodles." },
-          { id: "p3d-2", file: "p3d-2.jpg", desc: "Upward shot of Sam pushing open a wooden ceiling trapdoor at the top of a spiral iron ladder as cozy warm light and laughter spill down." },
-          { id: "p3d-3", file: "p3d-3.jpg", desc: "Heartwarming shot inside an abandoned clock-tower loft transformed into a clubhouse—beanbags, retro arcade parts, fairy lights, and welcoming local kids waving." }
+          { id: "p3d-1", file: "p3d-1.jpg" },
+          { id: "p3d-2", file: "p3d-2.jpg" },
+          { id: "p3d-3", file: "p3d-3.jpg" }
         ],
         paragraphs: [
           "The tunnel wasn't scary at all—it hummed with warm pipes and smelled faintly of cinnamon from the bakery street above. Every few yards, bright yellow chalk arrows pointed the way, signed with tiny smiley faces and doodles of a familiar-looking janitor bot.",
@@ -505,7 +503,6 @@
       }
     };
 
-    // IndexedDB setup for persistent local images
     const DB_NAME = "SamSweep7Images";
     const STORE_NAME = "panels";
     let dbPromise = null;
@@ -514,40 +511,38 @@
       if (dbPromise) return dbPromise;
       dbPromise = new Promise((resolve, reject) => {
         const req = indexedDB.open(DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          req.result.createObjectStore(STORE_NAME);
-        };
+        req.onupgradeneeded = () => req.result.createObjectStore(STORE_NAME);
         req.onsuccess = () => resolve(req.result);
         req.onerror = () => reject(req.error);
       });
       return dbPromise;
     }
 
-    async function saveImage(panelId, dataUrl) {
+    async function saveImage(id, dataUrl) {
       const db = await openDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).put(dataUrl, panelId);
+        tx.objectStore(STORE_NAME).put(dataUrl, id);
         tx.oncomplete = resolve;
         tx.onerror = () => reject(tx.error);
       });
     }
 
-    async function getImage(panelId) {
+    async function getImage(id) {
       const db = await openDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, "readonly");
-        const req = tx.objectStore(STORE_NAME).get(panelId);
+        const req = tx.objectStore(STORE_NAME).get(id);
         req.onsuccess = () => resolve(req.result || null);
         req.onerror = () => reject(req.error);
       });
     }
 
-    async function deleteImage(panelId) {
+    async function deleteImage(id) {
       const db = await openDB();
       return new Promise((resolve, reject) => {
         const tx = db.transaction(STORE_NAME, "readwrite");
-        tx.objectStore(STORE_NAME).delete(panelId);
+        tx.objectStore(STORE_NAME).delete(id);
         tx.oncomplete = resolve;
         tx.onerror = () => reject(tx.error);
       });
@@ -603,7 +598,6 @@
       document.getElementById("sceneEyebrow").textContent = scene.eyebrow;
       document.getElementById("sceneSubtitle").textContent = scene.title;
 
-      // Render panels
       const grid = document.getElementById("panelGrid");
       grid.innerHTML = "";
 
@@ -619,21 +613,14 @@
         if (savedDataUrl) {
           const img = document.createElement("img");
           img.src = savedDataUrl;
-          img.alt = panel.desc;
+          img.alt = panel.file;
           slot.appendChild(img);
         } else {
           const ph = document.createElement("div");
           ph.className = "slot-placeholder";
-          ph.innerHTML = `<span class="slot-filename">${panel.file}</span><span>No image uploaded yet</span>`;
+          ph.innerHTML = `<span class="slot-filename">${panel.file}</span><span>Drop or upload image</span>`;
           slot.appendChild(ph);
         }
-
-        const body = document.createElement("div");
-        body.className = "panel-body";
-
-        const desc = document.createElement("figcaption");
-        desc.className = "panel-desc";
-        desc.textContent = panel.desc;
 
         const controls = document.createElement("div");
         controls.className = "panel-controls";
@@ -642,7 +629,7 @@
         const label = document.createElement("label");
         label.className = "upload-label";
         label.setAttribute("for", inputId);
-        label.textContent = savedDataUrl ? "Replace Image" : "Upload Image";
+        label.textContent = savedDataUrl ? "Replace" : "Upload Image";
 
         const input = document.createElement("input");
         input.type = "file";
@@ -655,7 +642,7 @@
           const reader = new FileReader();
           reader.onload = async (ev) => {
             await saveImage(panel.id, ev.target.result);
-            showToast(`Saved ${panel.file}!`);
+            showToast(`Saved ${panel.file}`);
             renderScene(currentScene);
           };
           reader.readAsDataURL(file);
@@ -677,21 +664,17 @@
           controls.appendChild(clearBtn);
         }
 
-        body.appendChild(desc);
-        body.appendChild(controls);
         card.appendChild(slot);
-        card.appendChild(body);
+        card.appendChild(controls);
         grid.appendChild(card);
       }
 
-      // Render story text
       const storyCard = document.getElementById("storyCard");
       storyCard.innerHTML = scene.paragraphs.map((p) => `<p>${p}</p>`).join("");
       if (scene.ending) {
         storyCard.innerHTML += `<div class="ending-badge">&starf; ${scene.ending} &starf;</div>`;
       }
 
-      // Render choices
       const choicesNav = document.getElementById("choicesNav");
       choicesNav.innerHTML = "";
       scene.choices.forEach((choice) => {
@@ -707,6 +690,85 @@
       });
     }
 
+    // Export Standalone Read-Only Snapshot (.html) with all saved images embedded
+    document.getElementById("snapshotBtn").onclick = async () => {
+      const images = await getAllImages();
+      const snapshotHtml = `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sam &amp; Sweep-7: Sector 4</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { background: #0f172a; color: #f8fafc; font-family: system-ui, sans-serif; line-height: 1.65; padding: 1.5rem 1rem 4rem; }
+    .container { max-width: 1080px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 1.75rem; }
+    .eyebrow { color: #fbbf24; font-size: 0.85rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 0.3rem; }
+    h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); color: #38bdf8; }
+    .subtitle { color: #94a3b8; font-size: 1.05rem; margin-top: 0.2rem; }
+    .panel-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 1rem; margin-bottom: 1.75rem; }
+    .panel-card { background: #1e293b; border: 1px solid #334155; border-radius: 0.75rem; overflow: hidden; }
+    .panel-card img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; }
+    .story-card { background: #1e293b; border: 1px solid #334155; border-radius: 0.75rem; padding: 1.5rem 1.75rem; margin-bottom: 1.75rem; }
+    .story-card p { margin-bottom: 1rem; color: #e2e8f0; font-size: 1.05rem; }
+    .story-card p:last-child { margin-bottom: 0; }
+    .ending-badge { display: inline-block; margin-top: 0.75rem; padding: 0.35rem 0.85rem; border-radius: 999px; background: rgba(251,191,36,0.15); border: 1px solid #fbbf24; color: #fbbf24; font-size: 0.85rem; font-weight: 700; }
+    .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+    .choice-btn { background: #1e293b; border: 2px solid #38bdf8; border-radius: 0.75rem; padding: 1.1rem 1.25rem; text-align: center; color: #f8fafc; font-weight: 700; font-size: 1.05rem; cursor: pointer; }
+    .choice-btn:hover { background: #0ea5e9; color: #0f172a; border-color: #fbbf24; }
+    .choice-label { display: block; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: #fbbf24; margin-bottom: 0.25rem; }
+    .choice-btn:hover .choice-label { color: #0f172a; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="eyebrow" id="eyebrow"></div>
+      <h1>Sam &amp; Sweep-7: Sector 4</h1>
+      <p class="subtitle" id="subtitle"></p>
+    </header>
+    <section class="panel-grid" id="grid"></section>
+    <section class="story-card" id="story"></section>
+    <nav class="choices" id="choices"></nav>
+  </div>
+  <script>
+    const STORY = ${JSON.stringify(STORY)};
+    const IMAGES = ${JSON.stringify(images)};
+    function render(id) {
+      const s = STORY[id];
+      document.getElementById("eyebrow").textContent = s.eyebrow;
+      document.getElementById("subtitle").textContent = s.title;
+      document.getElementById("grid").innerHTML = s.panels
+        .filter(p => IMAGES[p.id])
+        .map(p => '<div class="panel-card"><img src="' + IMAGES[p.id] + '" alt="' + p.file + '" /></div>')
+        .join("");
+      document.getElementById("story").innerHTML = s.paragraphs.map(p => "<p>" + p + "</p>").join("") +
+        (s.ending ? '<div class="ending-badge">&starf; ' + s.ending + ' &starf;</div>' : "");
+      const c = document.getElementById("choices");
+      c.innerHTML = "";
+      s.choices.forEach(ch => {
+        const b = document.createElement("button");
+        b.className = "choice-btn";
+        b.innerHTML = '<span class="choice-label">' + ch.label + '</span>' + ch.text;
+        b.onclick = () => { render(ch.target); window.scrollTo({ top: 0, behavior: "smooth" }); };
+        c.appendChild(b);
+      });
+    }
+    render("1");
+  <\/script>
+</body>
+</html>`;
+      const blob = new Blob([snapshotHtml], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sam-and-sweep-7-snapshot.html";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Snapshot exported!");
+    };
+
     // Export Backup (.json)
     document.getElementById("exportBtn").onclick = async () => {
       const images = await getAllImages();
@@ -717,7 +779,7 @@
       a.download = "sam-and-sweep-7-images-backup.json";
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Backup exported!");
+      showToast("Backup saved!");
     };
 
     // Import Backup (.json)
@@ -731,7 +793,7 @@
           for (const [key, val] of Object.entries(data)) {
             await saveImage(key, val);
           }
-          showToast("Backup imported!");
+          showToast("Backup loaded!");
           renderScene(currentScene);
         } catch {
           showToast("Invalid backup file");
@@ -740,7 +802,6 @@
       reader.readAsText(file);
     };
 
-    // Boot
     renderScene("1");
   </script>
 </body>
