@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sam &amp; Sweep-7: Sector 4 — Interactive Story &amp; Image Builder</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: #0f172a;
+      color: #f8fafc;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.65;
+      padding: 1.25rem 1rem 4rem;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    /* Top Control Bar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .jump-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .nav-pill {
+      background-color: #0f172a;
+      color: #cbd5e1;
+      border: 1px solid #334155;
+      border-radius: 0.45rem;
+      padding: 0.3rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      border-color: #38bdf8;
+      color: #f8fafc;
+    }
+
+    .nav-pill.active {
+      background-color: #38bdf8;
+      color: #0f172a;
+      border-color: #38bdf8;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .tool-btn {
+      background-color: #0f172a;
+      color: #fbbf24;
+      border: 1px solid #475569;
+      border-radius: 0.45rem;
+      padding: 0.35rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tool-btn:hover {
+      border-color: #fbbf24;
+      background-color: #1e293b;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 1.75rem;
+    }
+
+    .eyebrow {
+      color: #fbbf24;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      margin-bottom: 0.3rem;
+    }
+
+    h1 {
+      font-size: clamp(1.75rem, 4vw, 2.4rem);
+      color: #38bdf8;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: #94a3b8;
+      font-size: 1.05rem;
+      margin-top: 0.2rem;
+    }
+
+    /* 3-Panel Grid */
+    .panel-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .panel-card {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .image-slot {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background-color: #0f172a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      text-align: center;
+      border-bottom: 1px solid #334155;
+      overflow: hidden;
+    }
+
+    .image-slot img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .slot-placeholder {
+      color: #64748b;
+      font-size: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      z-index: 1;
+    }
+
+    .slot-filename {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      color: #38bdf8;
+      font-size: 0.8rem;
+      background-color: #1e293b;
+      padding: 0.15rem 0.45rem;
+      border-radius: 0.3rem;
+      border: 1px solid #334155;
+    }
+
+    .panel-body {
+      padding: 0.85rem 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+      flex: 1;
+      justify-content: space-between;
+    }
+
+    .panel-desc {
+      font-size: 0.85rem;
+      color: #cbd5e1;
+    }
+
+    .panel-controls {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .upload-label {
+      flex: 1;
+      text-align: center;
+      background-color: #38bdf8;
+      color: #0f172a;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 0.45rem 0.65rem;
+      border-radius: 0.45rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .upload-label:hover {
+      background-color: #7dd3fc;
+    }
+
+    .clear-btn {
+      background-color: #0f172a;
+      color: #94a3b8;
+      border: 1px solid #475569;
+      border-radius: 0.45rem;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .clear-btn:hover {
+      color: #f87171;
+      border-color: #f87171;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    /* Story Text Card */
+    .story-card {
+      background-color: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 0.75rem;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .story-card p {
+      margin-bottom: 1rem;
+      color: #e2e8f0;
+      font-size: 1.05rem;
+    }
+
+    .story-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    .ending-badge {
+      display: inline-block;
+      margin-top: 0.75rem;
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      background-color: rgba(251, 191, 36, 0.15);
+      border: 1px solid #fbbf24;
+      color: #fbbf24;
+      font-size: 0.85rem;
+      font-weight: 700;
+    }
+
+    /* Choices */
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .choice-btn {
+      background-color: #1e293b;
+      border: 2px solid #38bdf8;
+      border-radius: 0.75rem;
+      padding: 1.1rem 1.25rem;
+      text-align: center;
+      color: #f8fafc;
+      font-weight: 700;
+      font-size: 1.05rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .choice-btn:hover,
+    .choice-btn:focus-visible {
+      background-color: #0ea5e9;
+      color: #0f172a;
+      border-color: #fbbf24;
+      transform: translateY(-2px);
+      outline: none;
+    }
+
+    .choice-label {
+      display: block;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #fbbf24;
+      margin-bottom: 0.25rem;
+    }
+
+    .choice-btn:hover .choice-label,
+    .choice-btn:focus-visible .choice-label {
+      color: #0f172a;
+    }
+
+    .status-toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background-color: #1e293b;
+      border: 1px solid #38bdf8;
+      color: #f8fafc;
+      padding: 0.65rem 1rem;
+      border-radius: 0.5rem;
+      font-size: 0.85rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      z-index: 50;
+    }
+
+    .status-toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="toolbar">
+      <nav class="jump-nav" id="jumpNav" aria-label="Jump to scene"></nav>
+      <div class="toolbar-actions">
+        <button class="tool-btn" id="exportBtn" type="button">Export Backup (.json)</button>
+        <label class="tool-btn" style="cursor:pointer;">
+          Import Backup
+          <input type="file" id="importInput" accept=".json" class="hidden-input" />
+        </label>
+      </div>
+    </div>
+
+    <header>
+      <div class="eyebrow" id="sceneEyebrow">Chapter 1</div>
+      <h1>Sam &amp; Sweep-7: Sector 4</h1>
+      <p class="subtitle" id="sceneSubtitle">The Corner at Dusk</p>
+    </header>
+
+    <section class="panel-grid" id="panelGrid" aria-label="Story Panels"></section>
+
+    <section class="story-card" id="storyCard"></section>
+
+    <nav class="choices" id="choicesNav" aria-label="Choose your path"></nav>
+  </div>
+
+  <div class="status-toast" id="toast">Saved!</div>
+
+  <script>
+    const STORY = {
+      "1": {
+        navLabel: "Ch 1",
+        eyebrow: "Chapter 1 • Sector 4",
+        title: "The Corner at Dusk",
+        panels: [
+          { id: "p1-1", file: "p1-1.jpg", desc: "Wide shot of Sam standing on a quiet Sector 4 street corner at dusk. Half-unpacked backpack slung over one shoulder, neon streetlamps flickering on under a deep violet sky." },
+          { id: "p1-2", file: "p1-2.jpg", desc: "Medium shot of Sweep-7—a dented yellow-and-teal janitor bot with glowing pixel sunglasses on his visor—rolling out holding his mop handle like a concert mic." },
+          { id: "p1-3", file: "p1-3.jpg", desc: "Over-the-shoulder shot at the fork in the sidewalk: left leads toward the abandoned factory; right glows softly with the fiber-optic trees of the city park." }
+        ],
+        paragraphs: [
+          "Moving to Sector 4 felt like landing on another planet—all concrete corners, humming neon, and nobody who knew Sam's name. With a backpack still half-unpacked and the sky turning deep violet, Sam paused at the corner where the sidewalk split in two.",
+          "That's when the rhythm started. <em>Clank-scrape, clank-scrape.</em> Rolling out of the shadows was a scratched-up yellow-and-teal janitor bot wearing pixel sunglasses on his visor. He spotted Sam, spun his mop like a rockstar mic, and chirped a cheerful greeting.",
+          "&ldquo;Name's Sweep-7! Looking for adventure, new kid? Pick our stage:&rdquo;"
+        ],
+        choices: [
+          { label: "Left Path • Chapter 2A", text: "Enter the Abandoned Factory", target: "2a" },
+          { label: "Right Path • Chapter 2B", text: "Head Towards the City Park", target: "2b" }
+        ]
+      },
+      "2a": {
+        navLabel: "2A",
+        eyebrow: "Chapter 2A • Industrial Zone",
+        title: "The Abandoned Factory",
+        panels: [
+          { id: "p2a-1", file: "p2a-1.jpg", desc: "Sam and Sweep-7 slipping through a crooked chain-link gap into the looming courtyard of Sector 4's abandoned factory with peeling teal paint and a glowing amber skylight." },
+          { id: "p2a-2", file: "p2a-2.jpg", desc: "Interior shot of the cavernous factory floor lit by dusty blue dusk light. Silent conveyor belts snake into the shadows while Sweep-7 holds his mop like a flashlight-turned-mic." },
+          { id: "p2a-3", file: "p2a-3.jpg", desc: "Split-focus shot: left shows a half-buried assembly belt pulsing with teal lights; right shows a rusted red ladder climbing toward a cracked rooftop hatch leaking neon pink sky." }
+        ],
+        paragraphs: [
+          "The gap in the chain-link fence was just wide enough for Sam to squeeze through—and for Sweep-7 to rattle sideways after them with a dramatic <em>screech-clank</em>. Inside, the abandoned factory smelled like cold steel, old oil, and rain. It was massive, quiet, and somehow way less lonely than the empty apartment Sam had left behind.",
+          "&ldquo;Ooh, acoustics!&rdquo; Sweep-7 whispered, spinning his mop and testing out a tiny metallic echo: <em>&ldquo;Check, check—Sector 4, are you ready to sweep?&rdquo;</em>",
+          "Before Sam could laugh, the building answered back. Somewhere deep in the shadows, a low <em>clank-whir</em> vibrated through the soles of Sam's sneakers.",
+          "To their left, a dusty <strong>assembly line</strong> flickered to life, tiny amber and teal indicator lights pulsing down a half-buried conveyor belt. To their right, a rusted ladder led straight up toward a <strong>rooftop hatch</strong> that rattled gently in the evening breeze, spilling a sliver of neon-lit sky onto the concrete floor.",
+          "Sweep-7 adjusted his pixel sunglasses. &ldquo;Okay, new kid—soundcheck's over. Do we follow the shiny belt, or climb for the cheap seats?&rdquo;"
+        ],
+        choices: [
+          { label: "Left Path • Chapter 3A", text: "Investigate the humming conveyor belt", target: "3a" },
+          { label: "Right Path • Chapter 3B", text: "Climb the rusted ladder toward the skyline", target: "3b" }
+        ]
+      },
+      "2b": {
+        navLabel: "2B",
+        eyebrow: "Chapter 2B • Greenbelt",
+        title: "The City Park",
+        panels: [
+          { id: "p2b-1", file: "p2b-1.jpg", desc: "Sam and Sweep-7 entering Sector 4's quiet City Park at twilight beneath swaying fiber-optic trees casting cyan and gold ripples across the path." },
+          { id: "p2b-2", file: "p2b-2.jpg", desc: "Close-up of Sweep-7 accidentally bumping a mossy brass control box beside a glowing tree trunk, making his pixel sunglasses flicker in surprise." },
+          { id: "p2b-3", file: "p2b-3.jpg", desc: "Split-focus shot: left shows a hidden glass greenhouse dome glowing warmly with bioluminescent flowers; right shows a metal grate sliding open to reveal chalk arrows leading underground." }
+        ],
+        paragraphs: [
+          "The City Park felt like a secret pocket of calm tucked between Sector 4's towering blocks. Above them, tangled fiber-optic willow trees hummed softly, showering the pavement in drifting specks of teal and gold light. For the first time since moving in, Sam's shoulders dropped.",
+          "&ldquo;Now <em>this</em> is a chill venue,&rdquo; Sweep-7 hummed, doing a slow spin with his mop until his bumper accidentally <em>boinked</em> a mossy brass switch hidden on a bench post.",
+          "<em>Click-hiss.</em> Two things happened at once.",
+          "Ahead to the left, thick vines parted to reveal a warm, glowing <strong>Neon Greenhouse</strong> dome, its glass panels humming with a steady, musical pulse. Right at their feet to the right, a metal grate slid quietly open, exposing a staircase down into the <strong>Maintenance Tunnels</strong>—where someone had drawn fresh neon-yellow chalk arrows pointing deeper underground.",
+          "Sweep-7 tilted his visor toward Sam. &ldquo;Oops... or <em>encore</em>? Glass dome or mystery tunnel, partner?&rdquo;"
+        ],
+        choices: [
+          { label: "Left Path • Chapter 3C", text: "Step inside the glowing Neon Greenhouse", target: "3c" },
+          { label: "Right Path • Chapter 3D", text: "Follow the chalk arrows into the Maintenance Tunnels", target: "3d" }
+        ]
+      },
+      "3a": {
+        navLabel: "3A",
+        eyebrow: "Chapter 3A • Ending 1 of 4",
+        title: "The Assembly Line — The Music-Box Jam",
+        ending: "Ending 1 of 4: The Music-Box Jam",
+        panels: [
+          { id: "p3a-1", file: "p3a-1.jpg", desc: "A half-buried conveyor belt carrying gleaming brass-and-neon music-box gears alongside a tiny round delivery drone hovering curiously at eye level." },
+          { id: "p3a-2", file: "p3a-2.jpg", desc: "Sweep-7 eagerly tossing the glowing gears into his yellow mop bucket as sparks of teal and amber musical notes ripple through the factory speakers." },
+          { id: "p3a-3", file: "p3a-3.jpg", desc: "Curious neighborhood kids gather at the open loading bay grinning and waving as funky neon light spills out, with Sam smiling beside Sweep-7 and the tiny drone." }
+        ],
+        paragraphs: [
+          "As Sam and Sweep-7 stepped up to the humming conveyor belt, a shower of tiny glowing music-box gears tumbled off the end—followed by a palm-sized delivery drone that hovered straight up to Sam's nose and gave two happy <em>beep-boops</em>, as if it had just found its new boss.",
+          "Sweep-7 gasped. &ldquo;A backup dancer! Drop those gears in my bucket, quick!&rdquo;",
+          "The moment the glowing gears clicked inside the yellow mop bucket, the factory's old ceiling speakers crackled to life. A warm, funky synth melody echoed off the steel walls and spilled right out through the open loading bay into the street.",
+          "By the time the song hit its chorus, a handful of neighborhood kids had wandered over to the fence, peering inside with wide grins. One waved a skateboard and called out, &ldquo;Hey—was that <em>you guys</em>?&rdquo;",
+          "Sam looked at Sweep-7, who gave a proud thumbs-up with his mop handle, and smiled back. Moving to Sector 4 wasn't going to be so lonely after all."
+        ],
+        choices: [
+          { label: "Play Again", text: "Return to Chapter 1: The Corner at Dusk", target: "1" }
+        ]
+      },
+      "3b": {
+        navLabel: "3B",
+        eyebrow: "Chapter 3B • Ending 2 of 4",
+        title: "The Rooftop Hatch — The Sky-Market Zipline",
+        ending: "Ending 2 of 4: The Sky-Market Zipline",
+        panels: [
+          { id: "p3b-1", file: "p3b-1.jpg", desc: "Sam and Sweep-7 popping their heads through the rusted rooftop hatch onto a breezy skyline deck bathed in violet and magenta neon light." },
+          { id: "p3b-2", file: "p3b-2.jpg", desc: "Sam holding a glowing teal zipline grip while Sweep-7 hooks his mop handle behind them, zooming toward the bustling lantern-lit Rooftop Sky-Market." },
+          { id: "p3b-3", file: "p3b-3.jpg", desc: "Sam and Sweep-7 sitting on wooden crates outside a cozy glowing noodle stall in the Sky-Market with steaming dumplings as smiling vendors applaud." }
+        ],
+        paragraphs: [
+          "Sam pushed the rusted hatch open with a loud <em>creak</em>, and a rush of cool night air swept across their faces. The rooftop opened up into a hidden skyline deck, and stretching straight across the gap to the neighboring tower was a humming, teal-lit zipline—aimed directly at the glowing lanterns of Sector 4's famous <strong>Rooftop Sky-Market</strong>.",
+          "&ldquo;Hold onto your backpack, new kid!&rdquo; Sweep-7 cheered, hooking his mop handle smoothly over the glowing cable. &ldquo;First-class express, leaving <em>now</em>!&rdquo;",
+          "They zipped right over the neon alleys and landed with a slightly bumpy—but totally heroic—roll right beside a steaming noodle stall. The market went quiet for half a beat, then erupted into cheers and claps.",
+          "&ldquo;Best entrance all week!&rdquo; laughed the stall owner, sliding a steaming tray of free dumplings into Sam's hands.",
+          "Sitting high above the city lights with Sweep-7 humming beside them, Sam finally felt like they didn't just live in Sector 4—they belonged there."
+        ],
+        choices: [
+          { label: "Play Again", text: "Return to Chapter 1: The Corner at Dusk", target: "1" }
+        ]
+      },
+      "3c": {
+        navLabel: "3C",
+        eyebrow: "Chapter 3C • Ending 3 of 4",
+        title: "The Neon Greenhouse — The Midnight Concert",
+        ending: "Ending 3 of 4: The Midnight Concert",
+        panels: [
+          { id: "p3c-1", file: "p3c-1.jpg", desc: "Enchanting interior of the warm glass greenhouse dome filled with glowing cyan, violet, and amber night-flowers swaying to an invisible melody." },
+          { id: "p3c-2", file: "p3c-2.jpg", desc: "Sweep-7 standing on an upturned planter belting into his mop-mic as his pixel sunglasses flash bright gold and the flowers ripple with disco-like light." },
+          { id: "p3c-3", file: "p3c-3.jpg", desc: "Amazed late-night park walkers and tiny firefly drones gather outside the glass dome while Sam laughs and waves holding a glowing flower sprout in a jar." }
+        ],
+        paragraphs: [
+          "Inside the glass dome, the air was warm and smelled like sweet rain and electric mint. Rows of bioluminescent night-flowers glowed softly around the curved walls, humming a gentle, looping chord that matched the exact rhythm of Sweep-7's wheels.",
+          "&ldquo;Oh, I <em>know</em> this jam,&rdquo; Sweep-7 whispered, rolling straight onto an upturned planter and raising his mop like a rockstar mic.",
+          "The moment he tapped out a beat, the flowers flared bright gold and cyan in perfect sync—turning the quiet greenhouse into a secret midnight disco ball. Outside the glass, late-night walkers paused with their dogs, smiling up at the unexpected light show as tiny firefly drones swirled in rhythm.",
+          "Before they left, Sam tucked a single glowing night-bloom seedling safely into a spare jar from their backpack—a tiny living nightlight for their new bedroom windowsill."
+        ],
+        choices: [
+          { label: "Play Again", text: "Return to Chapter 1: The Corner at Dusk", target: "1" }
+        ]
+      },
+      "3d": {
+        navLabel: "3D",
+        eyebrow: "Chapter 3D • Ending 4 of 4",
+        title: "The Maintenance Tunnels — The Secret Clubhouse",
+        ending: "Ending 4 of 4: The Secret Clubhouse",
+        panels: [
+          { id: "p3d-1", file: "p3d-1.jpg", desc: "Sam and Sweep-7 walking down a clean, humming maintenance tunnel lit by warm string bulbs, following bright yellow chalk arrows and cheerful doodles." },
+          { id: "p3d-2", file: "p3d-2.jpg", desc: "Upward shot of Sam pushing open a wooden ceiling trapdoor at the top of a spiral iron ladder as cozy warm light and laughter spill down." },
+          { id: "p3d-3", file: "p3d-3.jpg", desc: "Heartwarming shot inside an abandoned clock-tower loft transformed into a clubhouse—beanbags, retro arcade parts, fairy lights, and welcoming local kids waving." }
+        ],
+        paragraphs: [
+          "The tunnel wasn't scary at all—it hummed with warm pipes and smelled faintly of cinnamon from the bakery street above. Every few yards, bright yellow chalk arrows pointed the way, signed with tiny smiley faces and doodles of a familiar-looking janitor bot.",
+          "At the very end, the arrows pointed straight up a spiral iron ladder beneath a heavy wooden trapdoor. Sam looked at Sweep-7, who nodded with a dramatic <em>salute</em>, and pushed it open.",
+          "They popped straight up into an abandoned clock-tower loft packed with colorful beanbags, fairy lights, and half-built retro arcade cabinets. Three local kids looked up from a workbench and burst into cheers.",
+          "&ldquo;You actually followed the arrows!&rdquo; one grinned, tossing Sam a cushion. &ldquo;We saw you moving in across the street—and Sweep-7 promised he'd bring the new kid by.&rdquo;",
+          "Sam laughed, sinking into a beanbag beside their new crew. First night in Sector 4? Officially a win."
+        ],
+        choices: [
+          { label: "Play Again", text: "Return to Chapter 1: The Corner at Dusk", target: "1" }
+        ]
+      }
+    };
+
+    // IndexedDB setup for persistent local images
+    const DB_NAME = "SamSweep7Images";
+    const STORE_NAME = "panels";
+    let dbPromise = null;
+
+    function openDB() {
+      if (dbPromise) return dbPromise;
+      dbPromise = new Promise((resolve, reject) => {
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          req.result.createObjectStore(STORE_NAME);
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return dbPromise;
+    }
+
+    async function saveImage(panelId, dataUrl) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).put(dataUrl, panelId);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getImage(panelId) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).get(panelId);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function deleteImage(panelId) {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        tx.objectStore(STORE_NAME).delete(panelId);
+        tx.oncomplete = resolve;
+        tx.onerror = () => reject(tx.error);
+      });
+    }
+
+    async function getAllImages() {
+      const db = await openDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const store = tx.objectStore(STORE_NAME);
+        const result = {};
+        const req = store.openCursor();
+        req.onsuccess = (e) => {
+          const cursor = e.target.result;
+          if (cursor) {
+            result[cursor.key] = cursor.value;
+            cursor.continue();
+          } else {
+            resolve(result);
+          }
+        };
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    let currentScene = "1";
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    function renderJumpNav() {
+      const nav = document.getElementById("jumpNav");
+      nav.innerHTML = "";
+      Object.keys(STORY).forEach((key) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "nav-pill" + (key === currentScene ? " active" : "");
+        btn.textContent = STORY[key].navLabel;
+        btn.onclick = () => renderScene(key);
+        nav.appendChild(btn);
+      });
+    }
+
+    async function renderScene(sceneId) {
+      currentScene = sceneId;
+      const scene = STORY[sceneId];
+      renderJumpNav();
+
+      document.getElementById("sceneEyebrow").textContent = scene.eyebrow;
+      document.getElementById("sceneSubtitle").textContent = scene.title;
+
+      // Render panels
+      const grid = document.getElementById("panelGrid");
+      grid.innerHTML = "";
+
+      for (const panel of scene.panels) {
+        const savedDataUrl = await getImage(panel.id);
+
+        const card = document.createElement("figure");
+        card.className = "panel-card";
+
+        const slot = document.createElement("div");
+        slot.className = "image-slot";
+
+        if (savedDataUrl) {
+          const img = document.createElement("img");
+          img.src = savedDataUrl;
+          img.alt = panel.desc;
+          slot.appendChild(img);
+        } else {
+          const ph = document.createElement("div");
+          ph.className = "slot-placeholder";
+          ph.innerHTML = `<span class="slot-filename">${panel.file}</span><span>No image uploaded yet</span>`;
+          slot.appendChild(ph);
+        }
+
+        const body = document.createElement("div");
+        body.className = "panel-body";
+
+        const desc = document.createElement("figcaption");
+        desc.className = "panel-desc";
+        desc.textContent = panel.desc;
+
+        const controls = document.createElement("div");
+        controls.className = "panel-controls";
+
+        const inputId = `upload-${panel.id}`;
+        const label = document.createElement("label");
+        label.className = "upload-label";
+        label.setAttribute("for", inputId);
+        label.textContent = savedDataUrl ? "Replace Image" : "Upload Image";
+
+        const input = document.createElement("input");
+        input.type = "file";
+        input.id = inputId;
+        input.accept = "image/*";
+        input.className = "hidden-input";
+        input.onchange = (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = async (ev) => {
+            await saveImage(panel.id, ev.target.result);
+            showToast(`Saved ${panel.file}!`);
+            renderScene(currentScene);
+          };
+          reader.readAsDataURL(file);
+        };
+
+        controls.appendChild(label);
+        controls.appendChild(input);
+
+        if (savedDataUrl) {
+          const clearBtn = document.createElement("button");
+          clearBtn.type = "button";
+          clearBtn.className = "clear-btn";
+          clearBtn.textContent = "Remove";
+          clearBtn.onclick = async () => {
+            await deleteImage(panel.id);
+            showToast(`Removed ${panel.file}`);
+            renderScene(currentScene);
+          };
+          controls.appendChild(clearBtn);
+        }
+
+        body.appendChild(desc);
+        body.appendChild(controls);
+        card.appendChild(slot);
+        card.appendChild(body);
+        grid.appendChild(card);
+      }
+
+      // Render story text
+      const storyCard = document.getElementById("storyCard");
+      storyCard.innerHTML = scene.paragraphs.map((p) => `<p>${p}</p>`).join("");
+      if (scene.ending) {
+        storyCard.innerHTML += `<div class="ending-badge">&starf; ${scene.ending} &starf;</div>`;
+      }
+
+      // Render choices
+      const choicesNav = document.getElementById("choicesNav");
+      choicesNav.innerHTML = "";
+      scene.choices.forEach((choice) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "choice-btn";
+        btn.innerHTML = `<span class="choice-label">${choice.label}</span>${choice.text}`;
+        btn.onclick = () => {
+          renderScene(choice.target);
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        };
+        choicesNav.appendChild(btn);
+      });
+    }
+
+    // Export Backup (.json)
+    document.getElementById("exportBtn").onclick = async () => {
+      const images = await getAllImages();
+      const blob = new Blob([JSON.stringify(images)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sam-and-sweep-7-images-backup.json";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup exported!");
+    };
+
+    // Import Backup (.json)
+    document.getElementById("importInput").onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (ev) => {
+        try {
+          const data = JSON.parse(ev.target.result);
+          for (const [key, val] of Object.entries(data)) {
+            await saveImage(key, val);
+          }
+          showToast("Backup imported!");
+          renderScene(currentScene);
+        } catch {
+          showToast("Invalid backup file");
+        }
+      };
+      reader.readAsText(file);
+    };
+
+    // Boot
+    renderScene("1");
+  </script>
+</body>
+</html>
